@@ -1,0 +1,8 @@
+services:
+  pulseforge:
+    build: .
+    ports: ["4100:4100"]
+    environment:
+      PORT: "4100"
+      WORKER_CONCURRENCY: "3"
+    restart: unless-stopped
