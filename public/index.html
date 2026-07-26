@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PulseForge — Durable job orchestration</title><link rel="stylesheet" href="/style.css"></head>
+<body><div class="shell"><aside><div class="brand"><span>PF</span> PulseForge</div><nav><a class="active">Overview</a><a>Queues</a><a>Workers</a><a>Dead letters</a></nav><div class="system"><i></i> All systems operational</div></aside>
+<main><header><div><p class="eyebrow">CONTROL PLANE / PROD-EU-1</p><h1>Job orchestration</h1></div><button id="new-job">+ Enqueue job</button></header>
+<section id="metrics" class="metrics"></section>
+<section class="panel"><div class="panel-head"><div><h2>Live execution stream</h2><p>Durable jobs, retries, and worker activity</p></div><span class="live"><i></i> LIVE</span></div>
+<div class="table-wrap"><table><thead><tr><th>Job</th><th>Type</th><th>State</th><th>Attempts</th><th>Duration</th><th>Created</th></tr></thead><tbody id="jobs"></tbody></table></div></section>
+<section class="lower"><article><h3>Throughput</h3><div class="bars" id="bars"></div></article><article><h3>Reliability contract</h3><ul><li><b>At-least-once</b><span>delivery semantics</span></li><li><b>Exponential</b><span>backoff + jitter</span></li><li><b>Idempotent</b><span>enqueue operations</span></li></ul></article></section>
+</main></div><dialog id="dialog"><form method="dialog"><h2>Enqueue a job</h2><label>Job type<select id="kind"><option>email.digest</option><option>image.optimize</option><option>webhook.deliver</option></select></label><label class="check"><input id="fail" type="checkbox"> Simulate a transient failure</label><div><button value="cancel" class="ghost">Cancel</button><button id="submit" value="default">Enqueue</button></div></form></dialog><script type="module" src="/app.js"></script></body></html>
