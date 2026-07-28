@@ -66,11 +66,11 @@ export class JobEngine extends EventEmitter {
   }
 
   async #execute(job: Job) {
-    const handler = this.#handlers.get(job.kind);
-    if (!handler) return this.#fail(job, new Error(`No handler registered for ${job.kind}`));
     this.#active++; job.state = "running"; job.attempt++; job.updatedAt = Date.now(); this.#emit(job);
     const started = performance.now();
     try {
+      const handler = this.#handlers.get(job.kind);
+      if (!handler) throw new Error(`No handler registered for ${job.kind}`);
       await handler(job.payload, AbortSignal.timeout(10_000));
       job.state = "succeeded"; job.durationMs = Math.round(performance.now() - started);
       job.updatedAt = Date.now(); this.#emit(job);

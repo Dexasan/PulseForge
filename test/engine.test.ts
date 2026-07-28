@@ -30,3 +30,12 @@ test("moves exhausted jobs to the dead-letter state", async () => {
   await waitFor(() => job.state === "dead");
   assert.equal(job.state, "dead"); assert.match(job.error!, /permanent/);
 });
+
+test("unregistered handlers consume an attempt and fail permanently", async () => {
+  const engine = new JobEngine(1, 1);
+  const job = engine.enqueue({ kind: "missing", maxAttempts: 1 });
+  await waitFor(() => job.state === "dead");
+  assert.equal(job.attempt, 1);
+  assert.match(job.error!, /No handler registered/);
+  assert.equal(engine.stats().active, 0);
+});
