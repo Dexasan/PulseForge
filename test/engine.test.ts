@@ -30,3 +30,12 @@ test("moves exhausted jobs to the dead-letter state", async () => {
   await waitFor(() => job.state === "dead");
   assert.equal(job.state, "dead"); assert.match(job.error!, /permanent/);
 });
+
+test("includes zero-duration jobs in average duration", () => {
+  const engine = new JobEngine();
+  const first = engine.enqueue({ kind: "delayed", delayMs: 60_000 });
+  const second = engine.enqueue({ kind: "delayed", delayMs: 60_000 });
+  first.state = "succeeded"; first.durationMs = 0;
+  second.state = "succeeded"; second.durationMs = 10;
+  assert.equal(engine.stats().avgDurationMs, 5);
+});

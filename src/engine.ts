@@ -51,7 +51,7 @@ export class JobEngine extends EventEmitter {
   stats() {
     const states = Object.fromEntries(["queued","running","retrying","succeeded","dead"].map(s => [s, 0]));
     for (const job of this.#jobs.values()) states[job.state]++;
-    const completed = this.list().filter(j => j.durationMs);
+    const completed = this.list().filter(j => j.durationMs !== undefined);
     return { total: this.#jobs.size, active: this.#active, states,
       successRate: this.#jobs.size ? Math.round(states.succeeded / this.#jobs.size * 100) : 100,
       avgDurationMs: completed.length ? Math.round(completed.reduce((n,j) => n + j.durationMs!, 0) / completed.length) : 0 };
