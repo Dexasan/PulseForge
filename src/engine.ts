@@ -20,6 +20,8 @@ export class JobEngine extends EventEmitter {
   readonly baseBackoffMs: number;
 
   constructor(concurrency = 3, baseBackoffMs = 600) {
+    if (!Number.isInteger(concurrency) || concurrency < 1) throw new RangeError("concurrency must be a positive integer");
+    if (!Number.isFinite(baseBackoffMs) || baseBackoffMs < 0) throw new RangeError("baseBackoffMs must be non-negative");
     super(); this.concurrency = concurrency; this.baseBackoffMs = baseBackoffMs;
   }
 
@@ -29,6 +31,11 @@ export class JobEngine extends EventEmitter {
     kind: string; payload?: Record<string, unknown>; maxAttempts?: number;
     delayMs?: number; idempotencyKey?: string;
   }): Job {
+    const maxAttempts = input.maxAttempts ?? 4;
+    const delayMs = input.delayMs ?? 0;
+    if (!input.kind.trim()) throw new TypeError("kind cannot be empty");
+    if (!Number.isInteger(maxAttempts) || maxAttempts < 1) throw new RangeError("maxAttempts must be a positive integer");
+    if (!Number.isFinite(delayMs) || delayMs < 0) throw new RangeError("delayMs must be non-negative");
     if (input.idempotencyKey) {
       const existing = this.#keys.get(input.idempotencyKey);
       if (existing) return this.#jobs.get(existing)!;
@@ -36,8 +43,8 @@ export class JobEngine extends EventEmitter {
     const now = Date.now();
     const job: Job = {
       id: randomUUID(), kind: input.kind, payload: input.payload ?? {},
-      state: "queued", attempt: 0, maxAttempts: input.maxAttempts ?? 4,
-      runAt: now + (input.delayMs ?? 0), createdAt: now, updatedAt: now,
+      state: "queued", attempt: 0, maxAttempts,
+      runAt: now + delayMs, createdAt: now, updatedAt: now,
       idempotencyKey: input.idempotencyKey
     };
     this.#jobs.set(job.id, job);

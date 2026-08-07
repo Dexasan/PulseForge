@@ -39,3 +39,16 @@ test("includes zero-duration jobs in average duration", () => {
   second.state = "succeeded"; second.durationMs = 10;
   assert.equal(engine.stats().avgDurationMs, 5);
 });
+
+test("rejects invalid worker configuration", () => {
+  assert.throws(() => new JobEngine(0), /positive integer/);
+  assert.throws(() => new JobEngine(1, -1), /non-negative/);
+});
+
+test("rejects invalid jobs before adding them to the queue", () => {
+  const engine = new JobEngine();
+  assert.throws(() => engine.enqueue({ kind: " " }), /cannot be empty/);
+  assert.throws(() => engine.enqueue({ kind: "sync", maxAttempts: 0 }), /positive integer/);
+  assert.throws(() => engine.enqueue({ kind: "sync", delayMs: -1 }), /non-negative/);
+  assert.equal(engine.list().length, 0);
+});
